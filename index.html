@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Claude Docs</title>
+<style>
+  body{margin:0;font:15px/1.6 system-ui,sans-serif;color:#1a1a1a}
+  nav{position:fixed;top:0;left:0;width:200px;height:100vh;overflow:auto;background:#f4f4f5;border-right:1px solid #ddd;padding:16px}
+  nav a{display:block;padding:6px 8px;border-radius:6px;color:#333;text-decoration:none}
+  nav a:hover,nav a.on{background:#e0e0e6}
+  main{margin-left:232px;max-width:900px;padding:32px}
+  pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto}
+  code{background:#f0f0f2;padding:1px 4px;border-radius:4px}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 10px}
+  .mermaid{background:#fff;margin:12px 0}
+</style>
+<nav id="nav"></nav>
+<main id="main">Loading…</main>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({startOnLoad:false});
+const files=['index.md','skills-catalog.md','teams.md','workflows.md','skill-agent-map.md','relationships.md'];
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+files.forEach(f=>{const a=document.createElement('a');a.textContent=f.replace('.md','');a.href='#'+f;nav.appendChild(a)});
+// render mermaid code-fences as diagrams
+const renderer=new marked.Renderer();
+const orig=renderer.code.bind(renderer);
+renderer.code=(code,lang)=>lang==='mermaid'?`<div class="mermaid">${code}</div>`:orig(code,lang);
+async function load(f){
+  const md=await (await fetch(f)).text();
+  main.innerHTML=marked.parse(md,{renderer});
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+f));
+  await mermaid.run({nodes:document.querySelectorAll('.mermaid')});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',()=>load(location.hash.slice(1)||files[0]));
+load(location.hash.slice(1)||files[0]);
+</script>
